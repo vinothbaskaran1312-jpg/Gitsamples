@@ -1,4 +1,5 @@
 Req 002
+<<<<<<< Updated upstream
 
 Add line 2
 
@@ -6,3 +7,6 @@ Req 4-->Hotfix
 =======
 Req 003
 
+=======
+Req 003
+>>>>>>> Stashed changes
