@@ -1,0 +1,50 @@
+pipeline {
+    agent any
+
+    tools {
+        // Install the Maven version configured as "M3" and add it to the path.
+        maven "MyMaven"
+        jdk "MyJDK"
+        git "MyGit"
+    }
+
+    stages {
+        stage('Petstore Compile') {
+            steps {
+                git credentialsId: '011fb371-8241-40cb-be7f-e751cb27c275',
+                url: 'https://github.com/vinothbaskaran1312-jpg/PetStoreWebApp.git'
+                
+                
+                bat 'mvn compile'
+            }
+        }
+        stage('PetStoreBuild') {
+             steps {
+                  git credentialsId: '011fb371-8241-40cb-be7f-e751cb27c275',
+                  url: 'https://github.com/vinothbaskaran1312-jpg/PetStoreWebApp.git'
+                 bat 'mvn -Dmaven.test.failure.ignore=true clean package'
+             }
+             
+        
+            post {
+                // If Maven was able to run the tests, even if some of the test
+                // failed, record the test results and archive the jar file.
+                success {
+                   deploy adapters: [tomcat9(alternativeDeploymentContext: '',
+                   credentialsId: 'd79ec790-ad4c-4636-9c64-12cfccd821b3',
+                   path: '', url: 'http://localhost:8080/')],
+                   contextPath: 'PetStoreWebApp',
+                   war: '**/*.war'
+                }
+                }
+        }
+        stage('PetStoreTest') {
+           steps {
+               git credentialsId: '011fb371-8241-40cb-be7f-e751cb27c275',
+               url: 'https://github.com/vinothbaskaran1312-jpg/petstoretest.git'
+               
+               bat "mvn test"
+           } 
+        }
+    }
+}
